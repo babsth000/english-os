@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="English OS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>English OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1014; --raise:#171A21; --raise2:#1E222B; --line:#2A2F3A; --line-soft:#232833;
+  --text:#EDE9DF; --dim:#9298A3; --faint:#5B616D;
+  --gold:#D9AC5B; --gold-deep:#A9822F; --gold-soft:rgba(217,172,91,.13);
+  --blue:#86A0C6; --blue-soft:rgba(134,160,198,.14);
+  --red:#CF6E72; --red-soft:rgba(207,110,114,.14);
+  --green:#83AE93; --green-soft:rgba(131,174,147,.14);
+  --r:14px; --r-sm:10px;
+  --tabbar-h:calc(58px + env(safe-area-inset-bottom));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+body{
+  margin:0;min-height:100%;background:var(--bg);color:var(--text);
+  font-family:'Inter',-apple-system,system-ui,sans-serif;font-size:16px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;overscroll-behavior-y:none;
+}
+button{font-family:inherit;color:inherit;}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,[contenteditable]:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.serif{font-family:'Newsreader',Georgia,serif;}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
+#app{max-width:600px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+
+/* ---------- top bar ---------- */
+header.top{
+  position:sticky;top:0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) 20px 10px;
+  display:flex;align-items:baseline;justify-content:space-between;
+  background:rgba(14,16,20,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+}
+.brand{font-family:'Newsreader',serif;font-size:21px;font-weight:500;letter-spacing:.01em;}
+.brand em{color:var(--gold);font-style:normal;}
+.statline{display:flex;gap:14px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim);}
+.statline b{color:var(--text);font-weight:500;}
+.statline .flame b{color:var(--gold);}
+
+main{flex:1;padding-bottom:calc(var(--tabbar-h) + 26px);}
+.view{display:none;padding:22px 20px 8px;animation:rise .26s cubic-bezier(.2,.7,.3,1);}
+.view.on{display:block;}
+@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+h2.vt{font-family:'Newsreader',serif;font-weight:500;font-size:24px;margin:0 0 4px;}
+p.vs{margin:0 0 20px;color:var(--dim);font-size:13.5px;}
+.klabel{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);margin:0 0 8px;}
+
+/* ---------- capture ---------- */
+.stage{display:flex;flex-direction:column;align-items:center;padding:16px 0 4px;}
+.orb{
+  width:116px;height:116px;border-radius:50%;border:1px solid var(--line);cursor:pointer;position:relative;
+  background:radial-gradient(circle at 34% 28%,#242935,var(--raise));
+  display:flex;align-items:center;justify-content:center;
+  transition:transform .16s ease,border-color .25s ease,box-shadow .25s ease;
+}
+.orb:active{transform:scale(.95);}
+.orb svg{width:38px;height:38px;stroke:var(--gold);fill:none;stroke-width:1.6;}
+.orb .ring{position:absolute;inset:-9px;border-radius:50%;border:1.5px solid var(--gold);opacity:0;pointer-events:none;}
+.orb.live{border-color:var(--gold);box-shadow:0 0 34px rgba(217,172,91,.18);}
+.orb.live .ring{animation:pulse 1.5s ease-out infinite;}
+.orb.live .r2{animation-delay:.5s;}
+@keyframes pulse{0%{opacity:.55;transform:scale(1);}100%{opacity:0;transform:scale(1.55);}}
+.hint{margin-top:13px;min-height:19px;font-size:13.5px;color:var(--dim);text-align:center;}
+.typeline{margin-top:15px;width:100%;display:flex;gap:8px;}
+.field{
+  width:100%;background:var(--raise);border:1px solid var(--line);color:var(--text);border-radius:var(--r-sm);
+  padding:12px 14px;font-size:16px;font-family:'Inter',sans-serif;appearance:none;
+}
+.field::placeholder{color:var(--faint);}
+.field:focus{outline:none;border-color:var(--gold-deep);}
+.btn{
+  border:1px solid var(--line);background:var(--raise);color:var(--dim);border-radius:var(--r-sm);
+  padding:11px 15px;font-size:14px;cursor:pointer;white-space:nowrap;transition:transform .12s ease;
+}
+.btn:active{transform:scale(.97);}
+.btn.primary{background:var(--gold);border-color:var(--gold);color:#221a0b;font-weight:600;}
+.btn.wide{width:100%;padding:14px;font-size:15.5px;margin-top:18px;}
+.btn.danger{color:var(--red);border-color:rgba(207,110,114,.4);}
+.btn.ghost{background:none;}
+.btn[disabled]{opacity:.45;pointer-events:none;}
+
+/* dictionary entry card — the signature */
+.entry{margin-top:24px;display:none;}
+.entry.show{display:block;animation:rise .3s ease;}
+.entry .hw-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:13px;}
+.hw{font-family:'Newsreader',serif;font-size:34px;font-weight:500;min-width:40px;}
+.hw[contenteditable]:focus{outline:none;border-bottom:1px dashed var(--gold-deep);}
+.pos{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--gold);background:var(--gold-soft);padding:3px 9px;border-radius:20px;}
+.hearbtn{margin-left:auto;background:none;border:1px solid var(--line);border-radius:20px;color:var(--dim);font-size:12.5px;padding:5px 12px;cursor:pointer;}
+.eline{padding:13px 0;border-bottom:1px solid var(--line-soft);}
+.eline .lab{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--faint);margin-bottom:4px;}
+.eline .val{font-size:15.5px;line-height:1.48;min-height:1.4em;}
+.eline .val[contenteditable]:focus{outline:none;}
+.eline.fr .val{color:var(--blue);font-family:'Newsreader',serif;font-size:19px;font-style:italic;}
+.eline.tip .val{color:var(--dim);font-size:14px;}
+.skl{display:inline-block;width:68%;height:13px;border-radius:4px;background:var(--raise2);animation:shim 1.15s ease infinite;}
+@keyframes shim{0%,100%{opacity:.45;}50%{opacity:1;}}
+.pillrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.pill{
+  border:1px solid var(--line);background:var(--raise);color:var(--dim);border-radius:20px;
+  padding:7px 13px;font-size:13px;cursor:pointer;font-family:'IBM Plex Mono',monospace;transition:all .15s ease;
+}
+.pill.sel{border-color:var(--gold);color:var(--gold);background:var(--gold-soft);}
+select.field{background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;}
+.saved-flash{text-align:center;padding:34px 0;display:none;}
+.saved-flash.show{display:block;animation:rise .3s ease;}
+.saved-flash .ok{
+  width:54px;height:54px;margin:0 auto;border-radius:50%;background:var(--green-soft);border:1px solid var(--green);
+  display:flex;align-items:center;justify-content:center;color:var(--green);font-size:24px;
+}
+.saved-flash .m{margin-top:10px;color:var(--dim);font-size:14px;}
+.offline-note{margin-top:10px;font-size:12.5px;color:var(--faint);text-align:center;}
+
+/* ---------- ingest ---------- */
+.srcrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none;}
+.srcrow::-webkit-scrollbar{display:none;}
+textarea.field{min-height:130px;resize:vertical;line-height:1.5;}
+.droprow{display:flex;gap:8px;margin-top:10px;}
+.extract-item{
+  display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line-soft);
+}
+.extract-item .cb{
+  width:22px;height:22px;flex:none;margin-top:2px;border-radius:7px;border:1.5px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px;cursor:pointer;transition:all .15s ease;
+}
+.extract-item.sel .cb{background:var(--gold);border-color:var(--gold);color:#221a0b;}
+.extract-item .x-head{font-family:'Newsreader',serif;font-size:17.5px;}
+.extract-item .x-fr{color:var(--blue);font-style:italic;font-size:13.5px;font-family:'Newsreader',serif;}
+.extract-item .x-def{color:var(--dim);font-size:13px;margin-top:2px;}
+.extract-item .x-meta{margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;}
+.chip{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:12px;background:var(--raise2);color:var(--dim);}
+.chip.t-word{background:var(--blue-soft);color:var(--blue);}
+.chip.t-phrasal{background:var(--green-soft);color:var(--green);}
+.chip.t-idiom{background:var(--gold-soft);color:var(--gold);}
+.chip.t-grammar{background:var(--red-soft);color:var(--red);}
+.chip.t-expression{background:var(--raise2);color:var(--dim);}
+
+/* ---------- practice ---------- */
+.seg{display:flex;background:var(--raise);border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:16px;}
+.seg button{flex:1;border:none;background:none;color:var(--dim);border-radius:8px;padding:9px 4px;font-size:13px;cursor:pointer;font-weight:500;}
+.seg button.sel{background:var(--raise2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.35);}
+.dueline{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--dim);margin-bottom:14px;display:flex;justify-content:space-between;}
+.card{
+  background:var(--raise);border:1px solid var(--line);border-radius:var(--r);padding:34px 22px;min-height:300px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  transition:transform .15s ease;
+}
+.card:active{transform:scale(.99);}
+.card .cw{font-family:'Newsreader',serif;font-size:33px;font-weight:500;line-height:1.2;}
+.card .chint{margin-top:14px;font-size:12px;color:var(--faint);font-family:'IBM Plex Mono',monospace;}
+.card .cfr{color:var(--blue);font-family:'Newsreader',serif;font-style:italic;font-size:21px;margin-top:8px;}
+.card .cdef{margin-top:14px;font-size:14.5px;color:var(--dim);line-height:1.55;max-width:42ch;}
+.card .cex{margin-top:10px;font-size:13.5px;color:var(--faint);font-style:italic;max-width:44ch;}
+.card .back{display:none;width:100%;}
+.card.flip .frontonly{display:none;}
+.card.flip .back{display:block;animation:rise .22s ease;}
+.graderow{display:flex;gap:8px;margin-top:18px;}
+.graderow button{
+  flex:1;padding:11px 2px;border-radius:11px;border:1px solid var(--line);background:var(--raise);
+  color:var(--dim);font-size:12.5px;cursor:pointer;font-family:'IBM Plex Mono',monospace;line-height:1.35;
+}
+.graderow button small{display:block;font-size:10px;color:var(--faint);}
+.graderow button:active{transform:scale(.95);}
+.graderow .g0:active{border-color:var(--red);color:var(--red);}
+.graderow .g1:active{border-color:var(--gold);color:var(--gold);}
+.graderow .g2:active,.graderow .g3:active{border-color:var(--green);color:var(--green);}
+.bigempty{text-align:center;padding:56px 18px;color:var(--dim);}
+.bigempty .glyph{font-family:'Newsreader',serif;font-size:44px;color:var(--gold);}
+.bigempty p{font-size:14px;max-width:34ch;margin:10px auto 0;line-height:1.55;}
+.typerow{width:100%;margin-top:16px;display:flex;gap:8px;}
+.verdict{margin-top:12px;font-size:14px;min-height:20px;}
+.verdict.good{color:var(--green);}
+.verdict.bad{color:var(--red);}
+.scorebar{width:100%;max-width:220px;height:6px;border-radius:4px;background:var(--raise2);margin:14px auto 0;overflow:hidden;}
+.scorebar i{display:block;height:100%;background:var(--green);border-radius:4px;transition:width .5s cubic-bezier(.2,.7,.3,1);}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;}
+.sum-cell{background:var(--raise);border:1px solid var(--line);border-radius:var(--r-sm);padding:14px;}
+.sum-cell b{font-family:'Newsreader',serif;font-size:24px;font-weight:500;display:block;}
+.sum-cell span{font-size:12px;color:var(--dim);}
+
+/* ---------- library ---------- */
+.filterrow{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;margin-bottom:6px;scrollbar-width:none;}
+.filterrow::-webkit-scrollbar{display:none;}
+.wrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line-soft);cursor:pointer;}
+.wrow:active{opacity:.7;}
+.wrow .wm{min-width:0;}
+.wrow .wh{font-family:'Newsreader',serif;font-size:17.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wrow .wf{font-size:12.5px;color:var(--blue);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wrow .wright{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none;}
+.wrow .wdue{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--faint);}
+.st{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:3px 8px;border-radius:12px;}
+.st-New{background:var(--blue-soft);color:var(--blue);}
+.st-Learning{background:var(--red-soft);color:var(--red);}
+.st-Reviewing{background:var(--gold-soft);color:var(--gold);}
+.st-Known{background:var(--green-soft);color:var(--green);}
+.st-Mastered{background:rgba(217,172,91,.28);color:var(--gold);}
+.count-note{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--faint);margin:4px 0 2px;}
+
+/* ---------- more / insights ---------- */
+.statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:20px;}
+.statcell{background:var(--raise);border:1px solid var(--line);border-radius:var(--r-sm);padding:13px 12px;}
+.statcell b{font-family:'Newsreader',serif;font-size:23px;font-weight:500;display:block;line-height:1.1;}
+.statcell span{font-size:10.5px;color:var(--dim);font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em;}
+.panel{background:var(--raise);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px;}
+.panel h3{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;font-family:'IBM Plex Mono',monospace;}
+.hbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;}
+.hbar .hl{width:64px;flex:none;color:var(--dim);font-family:'IBM Plex Mono',monospace;font-size:11.5px;}
+.hbar .ht{flex:1;height:8px;background:var(--raise2);border-radius:4px;overflow:hidden;}
+.hbar .ht i{display:block;height:100%;background:var(--gold);border-radius:4px;}
+.hbar .hn{width:30px;text-align:right;color:var(--faint);font-family:'IBM Plex Mono',monospace;font-size:11px;}
+
+/* ---------- tutor ---------- */
+.chatbox{display:flex;flex-direction:column;gap:12px;min-height:220px;padding:4px 0 14px;}
+.msg{max-width:86%;padding:11px 14px;border-radius:16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word;}
+.msg.me{align-self:flex-end;background:var(--gold-soft);border:1px solid rgba(217,172,91,.3);border-bottom-right-radius:5px;}
+.msg.ai{align-self:flex-start;background:var(--raise);border:1px solid var(--line);border-bottom-left-radius:5px;}
+.msg.ai.thinking{color:var(--faint);font-style:italic;}
+.quickrow{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;}
+.quickrow::-webkit-scrollbar{display:none;}
+.chatline{display:flex;gap:8px;position:sticky;bottom:calc(var(--tabbar-h) + 8px);}
+
+/* ---------- settings ---------- */
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line-soft);}
+.setrow .sl{font-size:15px;}
+.setrow .sd{font-size:12px;color:var(--faint);margin-top:2px;max-width:30ch;}
+.setrow input[type=text],.setrow input[type=password],.setrow input[type=time],.setrow input[type=number],.setrow select{
+  background:var(--raise);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 10px;font-size:14px;max-width:170px;
+}
+.switch{position:relative;width:48px;height:28px;flex:none;}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2;}
+.switch .tr{position:absolute;inset:0;background:var(--raise2);border:1px solid var(--line);border-radius:20px;transition:background .2s ease;}
+.switch .kn{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:all .2s ease;}
+.switch input:checked ~ .tr{background:var(--gold);}
+.switch input:checked ~ .kn{left:23px;background:#221a0b;}
+
+/* ---------- sheet (modal) ---------- */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:40;}
+#scrim.on{opacity:1;pointer-events:auto;}
+#sheet{
+  position:fixed;left:0;right:0;bottom:0;max-width:600px;margin:0 auto;z-index:41;
+  background:var(--raise);border:1px solid var(--line);border-bottom:none;border-radius:20px 20px 0 0;
+  transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.3,1);
+  max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;
+}
+#sheet.on{transform:none;}
+#sheet .grab{width:38px;height:4px;border-radius:3px;background:var(--line);margin:10px auto 2px;flex:none;}
+#sheet .sbody{overflow-y:auto;padding:10px 20px calc(20px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;}
+
+/* ---------- tab bar ---------- */
+nav#tabs{
+  position:fixed;bottom:0;left:0;right:0;max-width:600px;margin:0 auto;z-index:30;
+  display:flex;background:rgba(14,16,20,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid var(--line-soft);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+}
+nav#tabs button{
+  flex:1;background:none;border:none;color:var(--faint);font-size:10.5px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 2px;font-weight:500;
+}
+nav#tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+nav#tabs button.on{color:var(--gold);}
+nav#tabs button .badge{
+  position:absolute;transform:translate(13px,-3px);background:var(--red);color:#fff;font-size:9px;
+  min-width:15px;height:15px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px;font-weight:600;
+}
+nav#tabs button{position:relative;}
+
+.toast{
+  position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-8px);
+  background:var(--raise2);border:1px solid var(--line);color:var(--text);padding:10px 18px;border-radius:22px;
+  font-size:13.5px;opacity:0;transition:all .25s ease;pointer-events:none;z-index:60;max-width:88%;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0);}
+
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:rot .8s linear infinite;vertical-align:-2px;margin-right:7px;}
+@keyframes rot{to{transform:rotate(360deg);}}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand">English <em>OS</em></div>
+    <div class="statline">
+      <span><b id="stTotal">0</b> items</span>
+      <span class="flame">✦ <b id="stStreak">0</b>d</span>
+      <span><b id="stDue">0</b> due</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ CAPTURE ============ -->
+    <section id="view-capture" class="view on">
+      <div class="stage">
+        <button class="orb" id="orb" aria-label="Hold to speak a word">
+          <span class="ring r1"></span><span class="ring r2"></span>
+          <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>
+        </button>
+        <div class="hint" id="hint">Tap the orb and say a word, phrase, or idiom</div>
+        <div class="typeline">
+          <input class="field" id="manualWord" placeholder="…or type it here" autocomplete="off" autocapitalize="off" enterkeyhint="search">
+          <button class="btn" id="manualGo">Look up</button>
+        </div>
+        <div class="offline-note" id="netNote" hidden>Offline — items save locally and enrich when you're back online.</div>
+      </div>
+
+      <div class="entry" id="entry">
+        <div class="hw-row">
+          <div class="hw serif" id="eWord" contenteditable="true" spellcheck="false"></div>
+          <span class="pos" id="ePos">—</span>
+          <button class="hearbtn" id="eHear">Hear it</button>
+        </div>
+        <div class="eline fr"><div class="lab">French</div><div class="val" id="eFr" contenteditable="true"><span class="skl"></span></div></div>
+        <div class="eline"><div class="lab">Definition</div><div class="val" id="eDef" contenteditable="true"><span class="skl"></span></div></div>
+        <div class="eline"><div class="lab">Example</div><div class="val" id="eEx" contenteditable="true"><span class="skl"></span></div></div>
+        <div class="eline tip"><div class="lab">Coach's note</div><div class="val" id="eTip"><span class="skl"></span></div></div>
+
+        <p class="klabel" style="margin-top:16px;">Type</p>
+        <div class="pillrow" id="typeRow"></div>
+        <p class="klabel" style="margin-top:14px;">CEFR level</p>
+        <div class="pillrow" id="cefrRow"></div>
+        <p class="klabel" style="margin-top:14px;">Category</p>
+        <select class="field" id="catSel"></select>
+
+        <button class="btn primary wide" id="saveBtn">Save to my knowledge</button>
+      </div>
+
+      <div class="saved-flash" id="savedFlash">
+        <div class="ok">✓</div>
+        <div class="m" id="savedMsg">Saved</div>
+      </div>
+    </section>
+
+    <!-- ============ INGEST ============ -->
+    <section id="view-ingest" class="view">
+      <h2 class="vt">Turn anything into knowledge</h2>
+      <p class="vs">Paste text from a book, article, or subtitles — or upload a screenshot from Netflix, YouTube, a PDF, or any website. English OS extracts what's worth learning.</p>
+
+      <p class="klabel">Source</p>
+      <div class="srcrow" id="srcRow"></div>
+      <input class="field" id="srcTitle" placeholder="Title (e.g. Atomic Habits ch. 3, Netflix — Lupin S1E2)" style="margin-bottom:10px;">
+      <textarea class="field" id="srcText" placeholder="Paste English text here…"></textarea>
+      <div class="droprow">
+        <button class="btn" id="pickImage">Upload screenshot</button>
+        <button class="btn" id="pickTxt">Upload .txt</button>
+        <button class="btn primary" id="extractBtn" style="margin-left:auto;">Extract</button>
+      </div>
+      <input type="file" id="imgFile" accept="image/*" hidden>
+      <input type="file" id="txtFile" accept=".txt,text/plain" hidden>
+
+      <div id="extractOut" style="margin-top:22px;"></div>
+    </section>
+
+    <!-- ============ PRACTICE ============ -->
+    <section id="view-practice" class="view">
+      <div class="seg" id="modeSeg">
+        <button data-m="cards" class="sel">Cards</button>
+        <button data-m="type">Type it</button>
+        <button data-m="speak">Say it</button>
+      </div>
+      <div id="practiceBody"></div>
+    </section>
+
+    <!-- ============ LIBRARY ============ -->
+    <section id="view-library" class="view">
+      <input class="field" id="searchBox" placeholder="Search your knowledge…" autocomplete="off" style="margin-bottom:10px;">
+      <div class="filterrow" id="filterRow"></div>
+      <div class="count-note" id="countNote"></div>
+      <div id="wordsList"></div>
+    </section>
+
+    <!-- ============ MORE ============ -->
+    <section id="view-more" class="view">
+      <div class="seg" id="moreSeg">
+        <button data-p="insights" class="sel">Insights</button>
+        <button data-p="tutor">Tutor</button>
+        <button data-p="settings">Settings</button>
+      </div>
+      <div id="panel-insights"></div>
+
+      <div id="panel-tutor" hidden>
+        <div class="quickrow" id="quickRow"></div>
+        <div class="chatbox" id="chatBox"></div>
+        <div class="chatline">
+          <input class="field" id="chatInput" placeholder="Ask your English coach…" enterkeyhint="send">
+          <button class="btn primary" id="chatSend">Send</button>
+        </div>
+      </div>
+
+      <div id="panel-settings" hidden></div>
+    </section>
+  </main>
+
+  <nav id="tabs">
+    <button data-v="capture" class="on"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>Capture</button>
+    <button data-v="ingest"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Ingest</button>
+    <button data-v="practice"><span class="badge" id="dueBadge" hidden>0</span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.5"/></svg>Practice</button>
+    <button data-v="library"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-2.5"/></svg>Library</button>
+    <button data-v="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</button>
+  </nav>
+</div>
+
+<div id="scrim"></div>
+<div id="sheet"><div class="grab"></div><div class="sbody" id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ============================================================
+   English OS — offline-first personal English learning system
+   Storage: IndexedDB (in-memory working set), localStorage fallback
+   AI: Anthropic API (works inside Claude preview; add your own
+       API key in Settings when self-hosting). Free dictionary /
+       translation APIs as fallback. Everything degrades gracefully.
+   ============================================================ */
+'use strict';
+
+/* ---------------- constants ---------------- */
+const TYPES = ['word', 'phrasal verb', 'idiom', 'expression', 'grammar'];
+const TYPE_KEY = { 'word': 'word', 'phrasal verb': 'phrasal', 'idiom': 'idiom', 'expression': 'expression', 'grammar': 'grammar' };
+const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const CATEGORIES = ['Daily Life', 'Business', 'Technology', 'Psychology', 'Finance', 'Marketing',
+  'Relationships', 'Travel', 'Education', 'Productivity', 'Health', 'Politics', 'Science', 'Culture',
+  'Sports', 'Slang', 'Academic', 'Other'];
+const SOURCES = ['Book', 'Article / Web', 'YouTube', 'Netflix', 'Conversation', 'PDF', 'Screenshot', 'Other'];
+const GRADES = [
+  { k: 0, label: 'Again', cls: 'g0' },
+  { k: 1, label: 'Hard', cls: 'g1' },
+  { k: 2, label: 'Good', cls: 'g2' },
+  { k: 3, label: 'Easy', cls: 'g3' }
+];
+
+/* ---------------- tiny utils ---------------- */
+const $ = (id) => document.getElementById(id);
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function uid() { return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8); }
+function toDateStr(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function today() { return toDateStr(new Date()); }
+function addDays(dateStr, n) {
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return toDateStr(d);
+}
+function daysUntil(dateStr) {
+  if (!dateStr) return 0;
+  const a = new Date(today() + 'T00:00:00'), b = new Date(dateStr + 'T00:00:00');
+  return Math.round((b - a) / 86400000);
+}
+let toastTimer;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2400);
+}
+function buzz(ms) { if (navigator.vibrate) { try { navigator.vibrate(ms || 10); } catch (e) {} } }
+
+/* ============================================================
+   STORAGE — IndexedDB with in-memory working set
+   ============================================================ */
+const DB = (() => {
+  let db = null;
+  let broken = false;
+
+  function open() {
+    return new Promise((resolve) => {
+      if (!('indexedDB' in window)) { broken = true; return resolve(null); }
+      const rq = indexedDB.open('engos', 1);
+      rq.onupgradeneeded = () => {
+        const d = rq.result;
+        if (!d.objectStoreNames.contains('items')) d.createObjectStore('items', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('reviews')) d.createObjectStore('reviews', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('chat')) d.createObjectStore('chat', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+      };
+      rq.onsuccess = () => { db = rq.result; resolve(db); };
+      rq.onerror = () => { broken = true; resolve(null); };
+    });
+  }
+  function tx(store, mode, fn) {
+    return new Promise((resolve, reject) => {
+      if (!db) return resolve(null);
+      const t = db.transaction(store, mode);
+      const s = t.objectStore(store);
+      const out = fn(s);
+      t.oncomplete = () => resolve(out && out.result !== undefined ? out.result : null);
+      t.onerror = () => reject(t.error);
+    });
+  }
+  function getAll(store) {
+    return new Promise((resolve) => {
+      if (!db) return resolve([]);
+      const t = db.transaction(store, 'readonly');
+      const rq = t.objectStore(store).getAll();
+      rq.onsuccess = () => resolve(rq.result || []);
+      rq.onerror = () => resolve([]);
+    });
+  }
+  const put = (store, obj) => tx(store, 'readwrite', (s) => s.put(obj)).catch(() => {});
+  const del = (store, key) => tx(store, 'readwrite', (s) => s.delete(key)).catch(() => {});
+  const clear = (store) => tx(store, 'readwrite', (s) => s.clear()).catch(() => {});
+  const kvSet = (key, val) => tx('kv', 'readwrite', (s) => s.put(val, key)).catch(() => {});
+  function kvGet(key) {
+    return new Promise((resolve) => {
+      if (!db) return resolve(null);
+      const t = db.transaction('kv', 'readonly');
+      const rq = t.objectStore('kv').get(key);
+      rq.onsuccess = () => resolve(rq.result === undefined ? null : rq.result);
+      rq.onerror = () => resolve(null);
+    });
+  }
+  return { open, getAll, put, del, clear, kvSet, kvGet, isBroken: () => broken };
+})();
+
+/* ---------------- state ---------------- */
+const State = {
+  items: [],
+  reviews: [],
+  chat: [],
+  settings: {
+    name: 'Babakar', dailyGoal: 15, apiKey: '', voiceURI: '', rate: 0.95,
+    reminders: false, reminderTime: '07:00', lastNotified: '', autoSpeak: true
+  }
+};
+
+async function persistItem(it) { await DB.put('items', it); lsMirror(); }
+async function persistReview(rv) { await DB.put('reviews', rv); }
+async function persistChat(m) { await DB.put('chat', m); }
+async function persistSettings() { await DB.kvSet('settings', State.settings); }
+function lsMirror() {
+  // Lightweight safety mirror so data survives even if IndexedDB is evicted.
+  try { localStorage.setItem('engos_mirror_v2', JSON.stringify(State.items)); } catch (e) {}
+}
+
+/* ---------------- SRS: SM-2 style scheduler ---------------- */
+function newSrs(fromDate) {
+  return { ease: 2.5, interval: 0, reps: 0, lapses: 0, due: fromDate || today(), lastReviewed: null };
+}
+function previewInterval(item, grade) {
+  const s = item.srs;
+  if (grade === 0) return 'today';
+  let iv;
+  if (grade === 1) iv = s.reps === 0 ? 1 : Math.max(1, Math.round(s.interval * 1.2));
+  else if (grade === 2) iv = s.reps === 0 ? 1 : Math.max(1, Math.round(s.interval * s.ease));
+  else iv = s.reps === 0 ? 3 : Math.max(2, Math.round(s.interval * s.ease * 1.3));
+  return iv + 'd';
+}
+function applyGrade(item, grade, mode) {
+  const s = item.srs;
+  const t = today();
+  if (grade === 0) {
+    s.reps = 0; s.lapses = (s.lapses || 0) + 1; s.interval = 0;
+    s.ease = Math.max(1.3, s.ease - 0.2);
+    s.due = t; // resurfaces within this session and stays due today
+  } else {
+    if (grade === 1) { s.interval = s.reps === 0 ? 1 : Math.max(1, Math.round(s.interval * 1.2)); s.ease = Math.max(1.3, s.ease - 0.15); }
+    else if (grade === 2) { s.interval = s.reps === 0 ? 1 : Math.max(1, Math.round(s.interval * s.ease)); }
+    else { s.interval = s.reps === 0 ? 3 : Math.max(2, Math.round(s.interval * s.ease * 1.3)); s.ease = Math.min(3.2, s.ease + 0.15); }
+    s.reps += 1;
+    s.due = addDays(t, s.interval);
+  }
+  s.lastReviewed = t;
+  const rv = { id: uid(), itemId: item.id, ts: new Date().toISOString(), day: t, grade, mode: mode || 'cards' };
+  State.reviews.push(rv);
+  persistReview(rv);
+  persistItem(item);
+}
+function statusOf(item) {
+  const s = item.srs || {};
+  if (!s.lastReviewed) return 'New';
+  if (s.interval >= 21) return 'Mastered';
+  if (s.interval >= 7) return 'Known';
+  if (s.interval >= 3) return 'Reviewing';
+  return 'Learning';
+}
+function dueItems() {
+  const t = today();
+  return State.items.filter((w) => w.srs && w.srs.due && w.srs.due <= t);
+}
+function currentStreak() {
+  const days = new Set();
+  State.items.forEach((w) => { if (w.createdAt) days.add(w.createdAt); });
+  State.reviews.forEach((r) => { if (r.day) days.add(r.day); });
+  const t = today();
+  let cursor;
+  if (days.has(t)) cursor = t;
+  else if (days.has(addDays(t, -1))) cursor = addDays(t, -1);
+  else return 0;
+  let n = 0;
+  while (days.has(cursor)) { n++; cursor = addDays(cursor, -1); }
+  return n;
+}
+
+/* ---------------- seed + legacy migration ---------------- */
+function seedItems() {
+  const raw = [
+    ['2026-07-02', 'Chores', 'Tâches ménagères', 'noun', 'Small routine tasks, especially household ones.', 'I have to do my chores before I can go out.', 'A2', 'Daily Life', 'word'],
+    ['2026-07-03', 'Nap', 'Sieste', 'noun', 'A short sleep, especially during the day.', 'I took a quick nap after lunch.', 'A1', 'Daily Life', 'word'],
+    ['2026-07-03', 'Whistles', 'Sifflets', 'noun', 'Small devices or sounds made by blowing air sharply.', "The referee's whistles echoed across the field.", 'A2', 'Daily Life', 'word'],
+    ['2026-07-03', 'Meanwhile', 'Pendant ce temps', 'adverb', 'At the same time; during this period.', 'She was cooking; meanwhile, he set the table.', 'B1', 'Daily Life', 'word'],
+    ['2026-07-03', 'Do the laundry', 'Faire la lessive', 'expression', 'To wash clothes.', 'I need to do the laundry this weekend.', 'A1', 'Daily Life', 'expression'],
+    ['2026-07-03', 'Breathe deeply', 'Respirer profondément', 'expression', 'To take slow, full breaths.', 'Breathe deeply to calm your nerves.', 'A2', 'Health', 'expression'],
+    ['2026-07-03', 'Breathe in', 'Inspirer', 'phrasal verb', 'To draw air into the lungs.', 'Breathe in slowly through your nose.', 'A2', 'Health', 'phrasal verb'],
+    ['2026-07-03', 'Breathe out', 'Expirer', 'phrasal verb', 'To push air out of the lungs.', 'Breathe out slowly through your mouth.', 'A2', 'Health', 'phrasal verb'],
+    ['2026-07-04', 'Reliably', 'De manière fiable', 'adverb', 'In a way that can be trusted or depended on.', 'The system reliably backs up your data every night.', 'B2', 'Productivity', 'word'],
+    ['2026-07-04', 'Disabled', 'Handicapé(e)', 'adjective', 'Having a physical or mental condition that limits movement, senses, or activities.', 'The building has a ramp for disabled visitors.', 'B1', 'Health', 'word'],
+    ['2026-07-04', 'Rock climbing', 'Escalade', 'noun', 'The sport of climbing rock faces, often with ropes.', 'We went rock climbing in the mountains last summer.', 'A2', 'Sports', 'word'],
+    ['2026-07-04', 'Scolding', 'Réprimande', 'noun', 'An act of telling someone off for doing something wrong.', 'He got a scolding for coming home late.', 'B1', 'Relationships', 'word'],
+    ['2026-07-04', 'Trouble', 'Problème / ennuis', 'noun', 'Difficulty, problems, or a source of worry.', "She's in trouble with her boss again.", 'A2', 'Daily Life', 'word'],
+    ['2026-07-04', 'Worth it', 'Ça vaut le coup', 'expression', 'Deserving of the time, money, or effort spent.', 'The trip was long, but it was worth it.', 'B1', 'Daily Life', 'expression'],
+    ['2026-07-04', 'Grocery', 'Épicerie', 'noun', 'A store that sells food and household items.', 'I stopped by the grocery store on the way home.', 'A1', 'Daily Life', 'word'],
+    ['2026-07-04', 'Errands', 'Courses', 'noun', 'Short trips to do a specific task, like shopping or paying bills.', 'I have a few errands to run this afternoon.', 'A2', 'Daily Life', 'word'],
+    ['2026-07-04', 'Dry', 'Sec / sèche', 'adjective', 'Free from moisture or liquid.', 'Make sure the paint is dry before you touch it.', 'A1', 'Daily Life', 'word'],
+    ['2026-07-04', 'Helmet', 'Casque', 'noun', 'A hard hat worn to protect the head.', 'Always wear a helmet when you ride a bike.', 'A1', 'Sports', 'word'],
+    ['2026-07-04', 'Split', 'Diviser / partager', 'verb', 'To divide into parts or share between people.', "Let's split the bill evenly.", 'A2', 'Daily Life', 'word'],
+    ['2026-07-04', 'Put away', 'Ranger', 'phrasal verb', 'To put something back in its proper place after using it.', 'Please put away your toys before dinner.', 'A2', 'Daily Life', 'phrasal verb'],
+    ['2026-07-04', 'Tidy', 'Ordonné / rangé', 'adjective', 'Neat and organized.', 'Her desk is always tidy.', 'A2', 'Daily Life', 'word'],
+    ['2026-07-04', 'Clean up', 'Nettoyer', 'phrasal verb', 'To make something clean and tidy.', 'We need to clean up the kitchen after the party.', 'A1', 'Daily Life', 'phrasal verb'],
+    ['2026-07-04', 'Drop off', 'Déposer', 'phrasal verb', 'To leave or deliver something or someone at a place.', "I'll drop off the package on my way to work.", 'A2', 'Daily Life', 'phrasal verb'],
+    ['2026-07-04', 'Swing by', 'Passer (rapidement)', 'phrasal verb', 'To make a brief, casual visit to a place.', "I'll swing by your office after lunch.", 'B1', 'Relationships', 'phrasal verb'],
+    ['2026-07-04', 'Come over', "Passer chez (quelqu'un)", 'phrasal verb', 'To visit someone at their home.', 'Do you want to come over this weekend?', 'A2', 'Relationships', 'phrasal verb']
+  ];
+  return raw.map((row, i) => {
+    const srs = newSrs(addDays(row[0], 3));
+    return {
+      id: 'seed_' + i, type: row[8], text: row[1], translation: row[2], pos: row[3],
+      definition: row[4], example: row[5], cefr: row[6], category: row[7], tip: '',
+      source: { kind: 'Capture', title: '' }, createdAt: row[0], needsEnrichment: false, srs
+    };
+  });
+}
+function migrateLegacy() {
+  // Import from the earlier prototype if present on this device.
+  try {
+    const old = JSON.parse(localStorage.getItem('engos_words_v1') || 'null');
+    if (!Array.isArray(old) || !old.length) return [];
+    return old.map((w) => {
+      const srs = newSrs(w.reviewDate || today());
+      if (w.lastReviewed) { srs.lastReviewed = w.lastReviewed; srs.reps = 1; srs.interval = Math.max(1, daysUntil(w.reviewDate || today())); }
+      return {
+        id: 'legacy_' + (w.id || uid()), type: (w.partOfSpeech === 'phrasal verb' || w.partOfSpeech === 'expression') ? w.partOfSpeech : 'word',
+        text: w.word || '', translation: w.translation || '', pos: w.partOfSpeech || '',
+        definition: w.definition || '', example: w.example || '', cefr: w.cefr || '', category: w.category || 'Other',
+        tip: '', source: { kind: 'Capture', title: 'Imported' }, createdAt: w.date || today(), needsEnrichment: false, srs
+      };
+    });
+  } catch (e) { return []; }
+}
+
+/* ============================================================
+   AI LAYER — Anthropic API with graceful fallbacks
+   ============================================================ */
+async function claude(messages, opts) {
+  opts = opts || {};
+  const headers = { 'content-type': 'application/json' };
+  const key = State.settings.apiKey;
+  if (key) {
+    headers['x-api-key'] = key;
+    headers['anthropic-version'] = '2023-06-01';
+    headers['anthropic-dangerous-direct-browser-access'] = 'true';
+  }
+  const body = { model: 'claude-sonnet-4-6', max_tokens: opts.maxTokens || 1200, messages };
+  if (opts.system) body.system = opts.system;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers, body: JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const err = new Error('AI request failed (' + res.status + ')');
+    err.status = res.status;
+    throw err;
+  }
+  const data = await res.json();
+  return (data.content || []).map((b) => (b.type === 'text' ? b.text : '')).join('');
+}
+function parseAIJson(text) {
+  const m = text.match(/\[[\s\S]*\]|\{[\s\S]*\}/);
+  return JSON.parse(m ? m[0] : text);
+}
+
+const ENRICH_SYSTEM = 'You are the enrichment engine of English OS, a personal English-learning system for a French-speaking learner (Ivorian, B1-B2, professional context: digital marketing and web). Respond ONLY with a JSON object, no markdown fences, no preamble.';
+async function aiEnrich(text) {
+  const prompt = 'Enrich this English item for a French speaker: "' + text + '"\n' +
+    'Return JSON with exactly these keys:\n' +
+    '{"text": corrected/canonical form (fix spelling, keep natural casing),\n' +
+    ' "type": one of ' + JSON.stringify(TYPES) + ',\n' +
+    ' "pos": part of speech or short grammatical label,\n' +
+    ' "translation": natural French translation,\n' +
+    ' "definition": clear English definition, one sentence,\n' +
+    ' "example": one natural example sentence a native speaker would actually say,\n' +
+    ' "cefr": one of ' + JSON.stringify(CEFR) + ',\n' +
+    ' "category": one of ' + JSON.stringify(CATEGORIES) + ',\n' +
+    ' "tip": one short coach note in English (register, common mistake by French speakers, collocation, or pronunciation trap)}';
+  const out = await claude([{ role: 'user', content: prompt }], { system: ENRICH_SYSTEM, maxTokens: 700 });
+  return parseAIJson(out);
+}
+
+const EXTRACT_SYSTEM = 'You are the ingestion engine of English OS for a French-speaking learner around B1-B2. From any source content, pick the items genuinely worth learning: useful vocabulary above A2, phrasal verbs, idioms, natural expressions, and notable grammar patterns. Skip proper nouns and trivial words. Respond ONLY with a JSON array, no markdown fences.';
+function extractPrompt(kind, title) {
+  return 'Source type: ' + kind + (title ? ' — "' + title + '"' : '') + '.\n' +
+    'Extract at most 14 learnable items. Return a JSON array where each element is:\n' +
+    '{"text": the item, "type": one of ' + JSON.stringify(TYPES) + ', "pos": short label, ' +
+    '"translation": French, "definition": one-sentence English definition, ' +
+    '"example": a sentence (from the source if possible, otherwise natural), ' +
+    '"cefr": one of ' + JSON.stringify(CEFR) + ', "category": one of ' + JSON.stringify(CATEGORIES) + '}';
+}
+async function aiExtractFromText(text, kind, title) {
+  const content = extractPrompt(kind, title) + '\n\n--- SOURCE CONTENT ---\n' + text.slice(0, 12000);
+  const out = await claude([{ role: 'user', content }], { system: EXTRACT_SYSTEM, maxTokens: 3000 });
+  return parseAIJson(out);
+}
+async function aiExtractFromImage(base64, mediaType, kind, title) {
+  const out = await claude([{
+    role: 'user',
+    content: [
+      { type: 'image', source: { type: 'base64', media_type: mediaType, data: base64 } },
+      { type: 'text', text: 'First read all English text in this image (it may be subtitles, a PDF page, a website, or an app screenshot). Then: ' + extractPrompt(kind, title) }
+    ]
+  }], { system: EXTRACT_SYSTEM, maxTokens: 3000 });
+  return parseAIJson(out);
+}
+
+/* free fallbacks (no key, no AI needed) */
+async function freeDictionary(word) {
+  const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word));
+  if (!res.ok) throw new Error('not found');
+  const data = await res.json();
+  const meaning = data[0] && data[0].meanings && data[0].meanings[0];
+  const def = meaning && meaning.definitions && meaning.definitions[0];
+  return {
+    pos: (meaning && meaning.partOfSpeech) || '',
+    definition: (def && def.definition) || '',
+    example: (def && def.example) || ''
+  };
+}
+async function freeTranslate(word) {
+  const res = await fetch('https://api.mymemory.translated.net/get?q=' + encodeURIComponent(word) + '&langpair=en|fr');
+  if (!res.ok) throw new Error('no translation');
+  const data = await res.json();
+  return (data && data.responseData && data.responseData.translatedText) || '';
+}
+
+/* ============================================================
+   VOICE — recognition + speech
+   ============================================================ */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function makeRecognizer(onResult, onEnd, onError) {
+  if (!SR) return null;
+  const r = new SR();
+  r.lang = 'en-US';
+  r.interimResults = false;
+  r.maxAlternatives = 1;
+  r.onresult = (e) => onResult(e.results[0][0].transcript);
+  r.onend = onEnd || null;
+  r.onerror = onError || null;
+  return r;
+}
+function speak(text, lang) {
+  if (!('speechSynthesis' in window) || !text) return;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang || 'en-US';
+  u.rate = State.settings.rate || 0.95;
+  const vs = speechSynthesis.getVoices();
+  const chosen = vs.find((v) => v.voiceURI === State.settings.voiceURI);
+  if (chosen) u.voice = chosen;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+function normalizeSpoken(s) {
+  return String(s || '').toLowerCase().replace(/[^a-z' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function similarity(a, b) {
+  a = normalizeSpoken(a); b = normalizeSpoken(b);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const m = a.length, n = b.length;
+  const dp = new Array(n + 1);
+  for (let j = 0; j <= n; j++) dp[j] = j;
+  for (let i = 1; i <= m; i++) {
+    let prev = dp[0]; dp[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const tmp = dp[j];
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return 1 - dp[n] / Math.max(m, n);
+}
+
+/* ============================================================
+   HEADER STATS + BADGES
+   ============================================================ */
+function renderStats() {
+  $('stTotal').textContent = State.items.length;
+  $('stStreak').textContent = currentStreak();
+  const due = dueItems().length;
+  $('stDue').textContent = due;
+  const badge = $('dueBadge');
+  if (due > 0) { badge.hidden = false; badge.textContent = due > 99 ? '99+' : due; }
+  else badge.hidden = true;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+document.querySelectorAll('#tabs button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    buzz(8);
+    document.querySelectorAll('#tabs button').forEach((b) => b.classList.remove('on'));
+    document.querySelectorAll('.view').forEach((v) => v.classList.remove('on'));
+    btn.classList.add('on');
+    $('view-' + btn.dataset.v).classList.add('on');
+    if (btn.dataset.v === 'practice') Practice.enter();
+    if (btn.dataset.v === 'library') Library.render();
+    if (btn.dataset.v === 'more') More.enter();
+    window.scrollTo({ top: 0 });
+  });
+});
+
+/* ============================================================
+   CAPTURE VIEW
+   ============================================================ */
+const Capture = (() => {
+  let current = null;
+  let listening = false;
+  let recognizer = null;
+
+  // build pill rows
+  const typeRow = $('typeRow');
+  TYPES.forEach((t) => {
+    const b = document.createElement('button');
+    b.className = 'pill'; b.textContent = t; b.dataset.val = t;
+    b.addEventListener('click', () => selectPill(typeRow, b));
+    typeRow.appendChild(b);
+  });
+  const cefrRow = $('cefrRow');
+  CEFR.forEach((l) => {
+    const b = document.createElement('button');
+    b.className = 'pill'; b.textContent = l; b.dataset.val = l;
+    b.addEventListener('click', () => selectPill(cefrRow, b));
+    cefrRow.appendChild(b);
+  });
+  const catSel = $('catSel');
+  CATEGORIES.forEach((c) => {
+    const o = document.createElement('option'); o.value = c; o.textContent = c; catSel.appendChild(o);
+  });
+  function selectPill(row, btn) {
+    row.querySelectorAll('.pill').forEach((p) => p.classList.remove('sel'));
+    btn.classList.add('sel');
+    buzz(6);
+  }
+  function setPill(row, val) {
+    row.querySelectorAll('.pill').forEach((p) => p.classList.toggle('sel', p.dataset.val === val));
+  }
+  function pillVal(row) {
+    const s = row.querySelector('.pill.sel');
+    return s ? s.dataset.val : '';
+  }
+
+  function begin(text) {
+    text = String(text || '').trim();
+    if (!text) return;
+    current = {
+      id: uid(), type: 'word', text, translation: '', definition: '', example: '', pos: '',
+      cefr: '', category: 'Other', tip: '', source: { kind: 'Capture', title: '' },
+      createdAt: today(), needsEnrichment: true, srs: newSrs(today())
+    };
+    $('savedFlash').classList.remove('show');
+    $('eWord').textContent = text;
+    $('ePos').textContent = '—';
+    ['eFr', 'eDef', 'eEx', 'eTip'].forEach((id) => { $(id).innerHTML = '<span class="skl"></span>'; });
+    setPill(typeRow, 'word'); setPill(cefrRow, ''); catSel.value = 'Other';
+    $('entry').classList.add('show');
+    $('hint').textContent = 'Looking it up…';
+    enrich(text);
+  }
+
+  async function enrich(text) {
+    let done = false;
+    try {
+      const e = await aiEnrich(text);
+      if (!current || normalizeSpoken(current.text) !== normalizeSpoken(text)) return;
+      fill(e);
+      current.needsEnrichment = false;
+      done = true;
+    } catch (err) {
+      // fall back to free APIs (single words / short phrases)
+      try {
+        const results = await Promise.allSettled([freeDictionary(text), freeTranslate(text)]);
+        if (!current) return;
+        const d = results[0].status === 'fulfilled' ? results[0].value : null;
+        const tr = results[1].status === 'fulfilled' ? results[1].value : '';
+        fill({
+          text, pos: d ? d.pos : '', definition: d ? d.definition : '',
+          example: d ? d.example : '', translation: tr, tip: ''
+        });
+        current.needsEnrichment = !(d && d.definition);
+        done = !!(d || tr);
+      } catch (e2) { /* stay editable */ }
+    }
+    if (!done) {
+      $('eFr').textContent = ''; $('eDef').textContent = ''; $('eEx').textContent = ''; $('eTip').textContent = '';
+      $('eFr').setAttribute('data-placeholder', '');
+      toast('No connection — fill it in yourself or enrich later from the Library');
+    }
+    $('hint').textContent = 'Tap the orb and say a word, phrase, or idiom';
+    if (State.settings.autoSpeak && current) speak(current.text, 'en-US');
+  }
+
+  function fill(e) {
+    if (e.text) { current.text = e.text; $('eWord').textContent = e.text; }
+    $('ePos').textContent = e.pos || '—';
+    $('eFr').textContent = e.translation || '';
+    $('eDef').textContent = e.definition || '';
+    $('eEx').textContent = e.example || '';
+    $('eTip').textContent = e.tip || '';
+    current.pos = e.pos || '';
+    if (e.type && TYPES.indexOf(e.type) >= 0) { current.type = e.type; setPill(typeRow, e.type); }
+    if (e.cefr && CEFR.indexOf(e.cefr) >= 0) setPill(cefrRow, e.cefr);
+    if (e.category && CATEGORIES.indexOf(e.category) >= 0) catSel.value = e.category;
+  }
+
+  function save() {
+    if (!current) return;
+    current.text = $('eWord').textContent.trim();
+    if (!current.text) { toast('The item needs a name before saving'); return; }
+    const dup = State.items.find((w) => normalizeSpoken(w.text) === normalizeSpoken(current.text));
+    if (dup) { toast('"' + dup.text + '" is already in your library'); return; }
+    current.translation = $('eFr').textContent.trim();
+    current.definition = $('eDef').textContent.trim();
+    current.example = $('eEx').textContent.trim();
+    current.tip = $('eTip').textContent.trim();
+    current.pos = $('ePos').textContent === '—' ? current.pos : $('ePos').textContent;
+    current.type = pillVal(typeRow) || 'word';
+    current.cefr = pillVal(cefrRow);
+    current.category = catSel.value;
+    current.needsEnrichment = !(current.definition && current.translation);
+    State.items.unshift(current);
+    persistItem(current);
+    renderStats();
+    buzz(18);
+    $('entry').classList.remove('show');
+    $('savedMsg').textContent = '“' + current.text + '” saved — ready for the next one';
+    $('savedFlash').classList.add('show');
+    const saved = current;
+    current = null;
+    setTimeout(() => {
+      $('savedFlash').classList.remove('show');
+      $('manualWord').value = '';
+    }, 1500);
+    return saved;
+  }
+
+  // wiring
+  $('manualGo').addEventListener('click', () => begin($('manualWord').value));
+  $('manualWord').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); begin(e.target.value); } });
+  $('saveBtn').addEventListener('click', save);
+  $('eHear').addEventListener('click', () => { if (current) speak($('eWord').textContent, 'en-US'); });
+
+  const orb = $('orb');
+  if (SR) {
+    recognizer = makeRecognizer(
+      (transcript) => begin(transcript),
+      () => { listening = false; orb.classList.remove('live'); },
+      () => {
+        listening = false; orb.classList.remove('live');
+        $('hint').textContent = "Couldn't hear that — try again or type below";
+      }
+    );
+    orb.addEventListener('click', () => {
+      if (listening) { recognizer.stop(); return; }
+      try {
+        recognizer.start();
+        listening = true;
+        orb.classList.add('live');
+        $('hint').textContent = 'Listening…';
+        buzz(12);
+      } catch (e) { /* already running */ }
+    });
+  } else {
+    $('hint').textContent = 'Voice capture needs Safari or Chrome — type below instead';
+    orb.style.opacity = '.5';
+  }
+
+  return { begin };
+})();
+
+/* ============================================================
+   INGEST VIEW
+   ============================================================ */
+const Ingest = (() => {
+  let kind = SOURCES[0];
+  let pendingImage = null; // {base64, mediaType, name}
+  let candidates = [];
+
+  const srcRow = $('srcRow');
+  SOURCES.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (i === 0 ? ' sel' : ''); b.textContent = s;
+    b.addEventListener('click', () => {
+      kind = s;
+      srcRow.querySelectorAll('.pill').forEach((p) => p.classList.remove('sel'));
+      b.classList.add('sel');
+    });
+    srcRow.appendChild(b);
+  });
+
+  $('pickImage').addEventListener('click', () => $('imgFile').click());
+  $('pickTxt').addEventListener('click', () => $('txtFile').click());
+  $('imgFile').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      pendingImage = { base64: String(reader.result).split(',')[1], mediaType: f.type || 'image/jpeg', name: f.name };
+      $('pickImage').textContent = '🖼 ' + (f.name.length > 18 ? f.name.slice(0, 16) + '…' : f.name);
+      toast('Screenshot ready — tap Extract');
+    };
+    reader.readAsDataURL(f);
+  });
+  $('txtFile').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => { $('srcText').value = String(reader.result); toast('Text loaded — tap Extract'); };
+    reader.readAsText(f);
+  });
+
+  async function extract() {
+    const text = $('srcText').value.trim();
+    const title = $('srcTitle').value.trim();
+    if (!text && !pendingImage) { toast('Paste some text or upload a screenshot first'); return; }
+    const out = $('extractOut');
+    out.innerHTML = '<div class="bigempty"><span class="spin"></span>Reading the source and choosing what\'s worth learning…</div>';
+    $('extractBtn').disabled = true;
+    try {
+      let list;
+      if (pendingImage) list = await aiExtractFromImage(pendingImage.base64, pendingImage.mediaType, kind, title);
+      else list = await aiExtractFromText(text, kind, title);
+      if (!Array.isArray(list)) throw new Error('bad response');
+      const known = new Set(State.items.map((w) => normalizeSpoken(w.text)));
+      candidates = list
+        .filter((c) => c && c.text)
+        .map((c) => ({
+          text: String(c.text), type: TYPES.indexOf(c.type) >= 0 ? c.type : 'word',
+          pos: c.pos || '', translation: c.translation || '', definition: c.definition || '',
+          example: c.example || '', cefr: CEFR.indexOf(c.cefr) >= 0 ? c.cefr : '',
+          category: CATEGORIES.indexOf(c.category) >= 0 ? c.category : 'Other',
+          already: known.has(normalizeSpoken(c.text)), sel: !known.has(normalizeSpoken(c.text))
+        }));
+      renderCandidates(title);
+    } catch (err) {
+      out.innerHTML = '<div class="bigempty"><div class="glyph">…</div><p>' +
+        (err.status === 401
+          ? 'The AI needs an API key here. Add yours in More → Settings, then try again.'
+          : 'Extraction needs a connection to the AI. Check your network and try again — nothing was lost.') +
+        '</p></div>';
+    }
+    $('extractBtn').disabled = false;
+  }
+
+  function renderCandidates(title) {
+    const out = $('extractOut');
+    if (!candidates.length) {
+      out.innerHTML = '<div class="bigempty"><div class="glyph">Ø</div><p>Nothing new worth learning in that source — you already know it. Good sign.</p></div>';
+      return;
+    }
+    const rows = candidates.map((c, i) =>
+      '<div class="extract-item' + (c.sel ? ' sel' : '') + (c.already ? '" style="opacity:.45' : '') + '" data-i="' + i + '">' +
+      '<div class="cb">✓</div><div style="min-width:0;">' +
+      '<div class="x-head serif">' + esc(c.text) + (c.already ? ' <span class="chip">already saved</span>' : '') + '</div>' +
+      '<div class="x-fr">' + esc(c.translation) + '</div>' +
+      '<div class="x-def">' + esc(c.definition) + '</div>' +
+      '<div class="x-meta"><span class="chip t-' + (TYPE_KEY[c.type] || 'word') + '">' + esc(c.type) + '</span>' +
+      (c.cefr ? '<span class="chip">' + esc(c.cefr) + '</span>' : '') +
+      '<span class="chip">' + esc(c.category) + '</span></div>' +
+      '</div></div>'
+    ).join('');
+    out.innerHTML = '<p class="klabel">Found ' + candidates.length + ' items — tap to include or exclude</p>' + rows +
+      '<button class="btn primary wide" id="addSelBtn"></button>';
+    updateAddBtn();
+    out.querySelectorAll('.extract-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        const c = candidates[+el.dataset.i];
+        if (c.already) { toast('"' + c.text + '" is already in your library'); return; }
+        c.sel = !c.sel;
+        el.classList.toggle('sel', c.sel);
+        updateAddBtn();
+      });
+    });
+    $('addSelBtn').addEventListener('click', () => addSelected(title));
+  }
+  function updateAddBtn() {
+    const n = candidates.filter((c) => c.sel).length;
+    const b = $('addSelBtn');
+    if (!b) return;
+    b.textContent = n ? 'Add ' + n + ' item' + (n > 1 ? 's' : '') + ' to my knowledge' : 'Nothing selected';
+    b.disabled = !n;
+  }
+  function addSelected(title) {
+    const chosen = candidates.filter((c) => c.sel);
+    chosen.forEach((c) => {
+      const it = {
+        id: uid(), type: c.type, text: c.text, translation: c.translation, definition: c.definition,
+        example: c.example, pos: c.pos, cefr: c.cefr, category: c.category, tip: '',
+        source: { kind, title: title || '' }, createdAt: today(), needsEnrichment: false, srs: newSrs(today())
+      };
+      State.items.unshift(it);
+      persistItem(it);
+    });
+    renderStats();
+    buzz(20);
+    toast(chosen.length + ' item' + (chosen.length > 1 ? 's' : '') + ' added — they\'re due for practice today');
+    $('extractOut').innerHTML = '';
+    $('srcText').value = '';
+    pendingImage = null;
+    $('pickImage').textContent = 'Upload screenshot';
+    candidates = [];
+  }
+
+  $('extractBtn').addEventListener('click', extract);
+  return {};
+})();
+
+/* ============================================================
+   PRACTICE VIEW
+   ============================================================ */
+const Practice = (() => {
+  let mode = 'cards';
+  let queue = [];
+  let idx = 0;
+  let sessionStats = null;
+  let speakRec = null;
+
+  $('modeSeg').querySelectorAll('button').forEach((b) => {
+    b.addEventListener('click', () => {
+      $('modeSeg').querySelectorAll('button').forEach((x) => x.classList.remove('sel'));
+      b.classList.add('sel');
+      mode = b.dataset.m;
+      enter();
+    });
+  });
+
+  function enter() {
+    const due = dueItems().sort((a, b) => (a.srs.due < b.srs.due ? -1 : 1));
+    queue = due.slice(0, 60);
+    idx = 0;
+    sessionStats = { done: 0, again: 0, correct: 0 };
+    renderCurrent();
+  }
+
+  function renderCurrent() {
+    const body = $('practiceBody');
+    if (!queue.length) {
+      body.innerHTML = '<div class="bigempty"><div class="glyph serif">✦</div><p>All caught up — nothing is due right now. Capture something new, or ingest a page from the book you\'re reading.</p></div>';
+      return;
+    }
+    if (idx >= queue.length) return renderSummary();
+    const w = queue[idx];
+    if (mode === 'cards') renderCard(w);
+    else if (mode === 'type') renderType(w);
+    else renderSpeak(w);
+  }
+
+  function gradeRowHtml(w) {
+    return '<div class="graderow">' + GRADES.map((g) =>
+      '<button class="' + g.cls + '" data-g="' + g.k + '">' + g.label + '<small>' + previewInterval(w, g.k) + '</small></button>'
+    ).join('') + '</div>';
+  }
+  function bindGrades(w, container) {
+    container.querySelectorAll('[data-g]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const g = +b.dataset.g;
+        applyGrade(w, g, mode);
+        sessionStats.done++;
+        if (g === 0) { sessionStats.again++; queue.push(w); } else sessionStats.correct++;
+        idx++;
+        renderStats();
+        buzz(10);
+        renderCurrent();
+      });
+    });
+  }
+  function headerHtml() {
+    return '<div class="dueline"><span>' + Math.min(idx + 1, queue.length) + ' of ' + queue.length + '</span><span>' + esc(modeLabel()) + '</span></div>';
+  }
+  function modeLabel() { return mode === 'cards' ? 'recall' : mode === 'type' ? 'production' : 'pronunciation'; }
+
+  function renderCard(w) {
+    const body = $('practiceBody');
+    body.innerHTML = headerHtml() +
+      '<div class="card" id="fc">' +
+      '<div class="frontonly"><div class="cw serif">' + esc(w.text) + '</div><div class="chint">tap to reveal</div></div>' +
+      '<div class="back"><div class="cw serif">' + esc(w.text) + '</div>' +
+      '<div class="cfr">' + esc(w.translation || '—') + '</div>' +
+      (w.definition ? '<div class="cdef">' + esc(w.definition) + '</div>' : '') +
+      (w.example ? '<div class="cex">“' + esc(w.example) + '”</div>' : '') +
+      (w.tip ? '<div class="cdef" style="color:var(--gold);">' + esc(w.tip) + '</div>' : '') +
+      '<button class="hearbtn" id="fcHear" style="margin:14px auto 0;">Hear it</button></div></div>' +
+      '<div id="gr" hidden>' + gradeRowHtml(w) + '</div>';
+    const fc = $('fc');
+    const flip = () => {
+      fc.classList.add('flip');
+      $('gr').hidden = false;
+      if (State.settings.autoSpeak) speak(w.text, 'en-US');
+      fc.removeEventListener('click', flip);
+    };
+    fc.addEventListener('click', flip);
+    const hear = $('fcHear');
+    hear.addEventListener('click', (e) => { e.stopPropagation(); speak(w.text, 'en-US'); });
+    bindGrades(w, body);
+  }
+
+  function renderType(w) {
+    const body = $('practiceBody');
+    body.innerHTML = headerHtml() +
+      '<div class="card" style="cursor:default;">' +
+      '<div class="chint" style="margin:0 0 6px;">say it in English</div>' +
+      '<div class="cfr" style="margin:0;font-size:24px;">' + esc(w.translation || w.definition || w.text) + '</div>' +
+      (w.definition && w.translation ? '<div class="cdef">' + esc(w.definition) + '</div>' : '') +
+      '<div class="typerow"><input class="field" id="typeIn" placeholder="Type the English…" autocomplete="off" autocapitalize="off" enterkeyhint="done">' +
+      '<button class="btn primary" id="typeGo">Check</button></div>' +
+      '<div class="verdict" id="typeVerdict"></div></div>' +
+      '<div id="gr" hidden>' + gradeRowHtml(w) + '</div>';
+    const check = () => {
+      const guess = $('typeIn').value;
+      const sim = similarity(guess, w.text);
+      const v = $('typeVerdict');
+      if (sim >= 0.92) { v.textContent = '✓ Exactly right — “' + w.text + '”'; v.className = 'verdict good'; }
+      else if (sim >= 0.7) { v.textContent = 'Close — it\'s “' + w.text + '”'; v.className = 'verdict'; v.style.color = 'var(--gold)'; }
+      else { v.textContent = 'It\'s “' + w.text + '”' + (w.example ? ' — ' + w.example : ''); v.className = 'verdict bad'; }
+      if (State.settings.autoSpeak) speak(w.text, 'en-US');
+      $('gr').hidden = false;
+    };
+    $('typeGo').addEventListener('click', check);
+    $('typeIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+    setTimeout(() => $('typeIn').focus(), 60);
+    bindGrades(w, body);
+  }
+
+  function renderSpeak(w) {
+    const body = $('practiceBody');
+    body.innerHTML = headerHtml() +
+      '<div class="card" style="cursor:default;">' +
+      '<div class="cw serif">' + esc(w.text) + '</div>' +
+      (w.pos ? '<div class="chint">' + esc(w.pos) + '</div>' : '') +
+      '<button class="hearbtn" id="spHear" style="margin-top:14px;">Hear the model</button>' +
+      '<button class="btn primary" id="spRec" style="margin-top:16px;min-width:180px;">🎙 Say it</button>' +
+      '<div class="scorebar" hidden id="spBarWrap"><i id="spBar" style="width:0%"></i></div>' +
+      '<div class="verdict" id="spVerdict"></div></div>' +
+      '<div id="gr" hidden>' + gradeRowHtml(w) + '</div>';
+    $('spHear').addEventListener('click', () => speak(w.text, 'en-US'));
+    const recBtn = $('spRec');
+    if (!SR) {
+      recBtn.disabled = true;
+      $('spVerdict').textContent = 'Speech recognition isn\'t available in this browser — grade yourself after saying it aloud.';
+      $('gr').hidden = false;
+    } else {
+      recBtn.addEventListener('click', () => {
+        recBtn.textContent = 'Listening…';
+        if (speakRec) { try { speakRec.abort(); } catch (e) {} }
+        speakRec = makeRecognizer(
+          (transcript) => {
+            const sim = similarity(transcript, w.text);
+            const pct = Math.round(sim * 100);
+            $('spBarWrap').hidden = false;
+            $('spBar').style.width = pct + '%';
+            $('spBar').style.background = sim >= 0.85 ? 'var(--green)' : sim >= 0.6 ? 'var(--gold)' : 'var(--red)';
+            const v = $('spVerdict');
+            if (sim >= 0.85) { v.textContent = '✓ ' + pct + '% — clear and natural. Heard: “' + transcript + '”'; v.className = 'verdict good'; }
+            else if (sim >= 0.6) { v.textContent = pct + '% — close. Heard: “' + transcript + '”. Listen and try once more.'; v.className = 'verdict'; v.style.color = 'var(--gold)'; }
+            else { v.textContent = pct + '% — heard: “' + transcript + '”. Tap “Hear the model”, then retry.'; v.className = 'verdict bad'; }
+            w.pron = w.pron || { best: 0, attempts: 0 };
+            w.pron.attempts++;
+            if (pct > w.pron.best) w.pron.best = pct;
+            persistItem(w);
+            recBtn.textContent = '🎙 Say it again';
+            $('gr').hidden = false;
+          },
+          () => { if (recBtn.textContent === 'Listening…') recBtn.textContent = '🎙 Say it'; },
+          () => { recBtn.textContent = '🎙 Say it'; $('spVerdict').textContent = 'Couldn\'t hear you — try again closer to the mic.'; }
+        );
+        try { speakRec.start(); } catch (e) {}
+      });
+    }
+    bindGrades(w, body);
+  }
+
+  function renderSummary() {
+    const s = sessionStats;
+    const acc = s.done ? Math.round((s.correct / s.done) * 100) : 0;
+    $('practiceBody').innerHTML =
+      '<div class="bigempty" style="padding-bottom:8px;"><div class="glyph serif">✦</div><p>Session complete. ' +
+      (acc >= 85 ? 'Sharp — the intervals will stretch out from here.' : acc >= 60 ? 'Solid work. The ones you missed will come back tomorrow.' : 'Tough session — that\'s exactly the material worth keeping.') + '</p></div>' +
+      '<div class="sum-grid">' +
+      '<div class="sum-cell"><b>' + s.done + '</b><span>reviews</span></div>' +
+      '<div class="sum-cell"><b>' + acc + '%</b><span>recalled</span></div>' +
+      '<div class="sum-cell"><b>' + s.again + '</b><span>to relearn</span></div>' +
+      '<div class="sum-cell"><b>' + currentStreak() + 'd</b><span>streak</span></div>' +
+      '</div>';
+    renderStats();
+  }
+
+  return { enter };
+})();
+
+/* ============================================================
+   LIBRARY VIEW
+   ============================================================ */
+const Library = (() => {
+  let filter = 'All';
+  const FILTERS = ['All', 'Due', 'Needs enrichment', 'word', 'phrasal verb', 'idiom', 'expression', 'grammar', 'New', 'Learning', 'Reviewing', 'Known', 'Mastered'];
+  const row = $('filterRow');
+  FILTERS.forEach((f, i) => {
+    const b = document.createElement('button');
+    b.className = 'pill' + (i === 0 ? ' sel' : ''); b.textContent = f;
+    b.addEventListener('click', () => {
+      filter = f;
+      row.querySelectorAll('.pill').forEach((p) => p.classList.remove('sel'));
+      b.classList.add('sel');
+      render();
+    });
+    row.appendChild(b);
+  });
+  $('searchBox').addEventListener('input', render);
+
+  function matches(w) {
+    const q = $('searchBox').value.toLowerCase().trim();
+    if (q && !(
+      (w.text || '').toLowerCase().includes(q) ||
+      (w.translation || '').toLowerCase().includes(q) ||
+      (w.definition || '').toLowerCase().includes(q) ||
+      (w.category || '').toLowerCase().includes(q) ||
+      ((w.source && w.source.title) || '').toLowerCase().includes(q)
+    )) return false;
+    if (filter === 'All') return true;
+    if (filter === 'Due') return w.srs && w.srs.due <= today();
+    if (filter === 'Needs enrichment') return !!w.needsEnrichment;
+    if (TYPES.indexOf(filter) >= 0) return w.type === filter;
+    return statusOf(w) === filter;
+  }
+
+  function render() {
+    const list = $('wordsList');
+    const rows = State.items.filter(matches);
+    $('countNote').textContent = rows.length + ' of ' + State.items.length + ' items';
+    if (!rows.length) {
+      list.innerHTML = '<div class="bigempty"><div class="glyph serif">∅</div><p>' +
+        (State.items.length ? 'Nothing matches that search or filter.' : 'Your library is empty — go catch your first word in Capture.') + '</p></div>';
+      return;
+    }
+    list.innerHTML = rows.map((w) => {
+      const st = statusOf(w);
+      const d = daysUntil(w.srs && w.srs.due);
+      const dueTxt = d <= 0 ? 'due now' : 'in ' + d + 'd';
+      return '<div class="wrow" data-id="' + w.id + '">' +
+        '<div class="wm"><div class="wh">' + esc(w.text) + (w.needsEnrichment ? ' <span class="chip">to enrich</span>' : '') + '</div>' +
+        '<div class="wf">' + esc(w.translation || '') + '</div></div>' +
+        '<div class="wright"><span class="st st-' + st + '">' + st + '</span><span class="wdue">' + dueTxt + '</span></div></div>';
+    }).join('');
+    list.querySelectorAll('.wrow').forEach((el) => {
+      el.addEventListener('click', () => openItem(el.dataset.id));
+    });
+  }
+
+  /* ------- item detail sheet ------- */
+  function openItem(id) {
+    const w = State.items.find((x) => x.id === id);
+    if (!w) return;
+    const b = $('sheetBody');
+    const revs = State.reviews.filter((r) => r.itemId === id);
+    b.innerHTML =
+      '<div class="hw-row" style="border-bottom:1px solid var(--line);padding-bottom:12px;">' +
+      '<div class="hw serif" id="shWord" contenteditable="true" spellcheck="false">' + esc(w.text) + '</div>' +
+      '<span class="pos">' + esc(w.pos || w.type) + '</span>' +
+      '<button class="hearbtn" id="shHear">Hear it</button></div>' +
+      '<div class="eline fr"><div class="lab">French</div><div class="val" id="shFr" contenteditable="true">' + esc(w.translation) + '</div></div>' +
+      '<div class="eline"><div class="lab">Definition</div><div class="val" id="shDef" contenteditable="true">' + esc(w.definition) + '</div></div>' +
+      '<div class="eline"><div class="lab">Example</div><div class="val" id="shEx" contenteditable="true">' + esc(w.example) + '</div></div>' +
+      (w.tip ? '<div class="eline tip"><div class="lab">Coach\'s note</div><div class="val">' + esc(w.tip) + '</div></div>' : '') +
+      '<div class="eline"><div class="lab">Memory</div><div class="val" style="font-size:13.5px;color:var(--dim);">' +
+      statusOf(w) + ' · ' + revs.length + ' review' + (revs.length === 1 ? '' : 's') +
+      ' · next ' + (daysUntil(w.srs.due) <= 0 ? 'today' : 'in ' + daysUntil(w.srs.due) + 'd') +
+      (w.pron && w.pron.best ? ' · best pronunciation ' + w.pron.best + '%' : '') + '</div></div>' +
+      '<div class="eline"><div class="lab">Source</div><div class="val" style="font-size:13.5px;color:var(--dim);">' +
+      esc((w.source && w.source.kind) || 'Capture') + ((w.source && w.source.title) ? ' — ' + esc(w.source.title) : '') +
+      ' · added ' + esc(w.createdAt) + '</div></div>' +
+      '<div class="droprow" style="margin-top:16px;">' +
+      '<button class="btn" id="shEnrich">' + (w.needsEnrichment ? 'Enrich with AI' : 'Re-enrich') + '</button>' +
+      '<button class="btn danger" id="shDelete" style="margin-left:auto;">Delete</button></div>' +
+      '<button class="btn primary wide" id="shSave">Save changes</button>';
+    openSheet();
+    $('shHear').addEventListener('click', () => speak($('shWord').textContent, 'en-US'));
+    $('shSave').addEventListener('click', () => {
+      w.text = $('shWord').textContent.trim();
+      w.translation = $('shFr').textContent.trim();
+      w.definition = $('shDef').textContent.trim();
+      w.example = $('shEx').textContent.trim();
+      w.needsEnrichment = !(w.definition && w.translation);
+      persistItem(w);
+      closeSheet(); render(); renderStats();
+      toast('Saved');
+    });
+    $('shDelete').addEventListener('click', () => {
+      if (!confirm('Delete “' + w.text + '” and its review history?')) return;
+      State.items = State.items.filter((x) => x.id !== id);
+      DB.del('items', id); lsMirror();
+      closeSheet(); render(); renderStats();
+      toast('Deleted');
+    });
+    $('shEnrich').addEventListener('click', async () => {
+      $('shEnrich').innerHTML = '<span class="spin"></span>Enriching…';
+      try {
+        const e = await aiEnrich(w.text);
+        if (e.translation) w.translation = e.translation;
+        if (e.definition) w.definition = e.definition;
+        if (e.example) w.example = e.example;
+        if (e.tip) w.tip = e.tip;
+        if (e.pos) w.pos = e.pos;
+        if (e.cefr && CEFR.indexOf(e.cefr) >= 0) w.cefr = e.cefr;
+        if (e.category && CATEGORIES.indexOf(e.category) >= 0 && w.category === 'Other') w.category = e.category;
+        w.needsEnrichment = false;
+        persistItem(w);
+        openItem(id);
+        toast('Enriched');
+      } catch (err) {
+        $('shEnrich').textContent = 'Enrich with AI';
+        toast(err.status === 401 ? 'Add an API key in Settings to use AI here' : 'Enrichment needs a connection — try again later');
+      }
+    });
+  }
+
+  return { render, openItem };
+})();
+
+/* ---------------- sheet plumbing ---------------- */
+function openSheet() { $('scrim').classList.add('on'); $('sheet').classList.add('on'); }
+function closeSheet() { $('scrim').classList.remove('on'); $('sheet').classList.remove('on'); }
+$('scrim').addEventListener('click', closeSheet);
+
+/* ============================================================
+   MORE: INSIGHTS / TUTOR / SETTINGS
+   ============================================================ */
+const More = (() => {
+  let panel = 'insights';
+  $('moreSeg').querySelectorAll('button').forEach((b) => {
+    b.addEventListener('click', () => {
+      $('moreSeg').querySelectorAll('button').forEach((x) => x.classList.remove('sel'));
+      b.classList.add('sel');
+      panel = b.dataset.p;
+      show();
+    });
+  });
+  function show() {
+    $('panel-insights').hidden = panel !== 'insights';
+    $('panel-tutor').hidden = panel !== 'tutor';
+    $('panel-settings').hidden = panel !== 'settings';
+    if (panel === 'insights') Insights.render();
+    if (panel === 'tutor') Tutor.render();
+    if (panel === 'settings') Settings.render();
+  }
+  function enter() { show(); }
+  return { enter };
+})();
+
+/* ---------------- INSIGHTS ---------------- */
+const Insights = (() => {
+  function bar(label, val, max, count) {
+    const pct = max ? Math.round((val / max) * 100) : 0;
+    return '<div class="hbar"><span class="hl">' + esc(label) + '</span><span class="ht"><i style="width:' + pct + '%"></i></span><span class="hn">' + count + '</span></div>';
+  }
+  function render() {
+    const el = $('panel-insights');
+    const total = State.items.length;
+    const due = dueItems().length;
+    const streak = currentStreak();
+    const week = [];
+    for (let i = 6; i >= 0; i--) week.push(addDays(today(), -i));
+    const weekRevs = State.reviews.filter((r) => week.indexOf(r.day) >= 0);
+    const weekAcc = weekRevs.length ? Math.round((weekRevs.filter((r) => r.grade > 0).length / weekRevs.length) * 100) : 0;
+    const mastered = State.items.filter((w) => statusOf(w) === 'Mastered').length;
+
+    // 14-day activity (captures + reviews)
+    const days14 = [];
+    for (let i = 13; i >= 0; i--) days14.push(addDays(today(), -i));
+    const activity = days14.map((d) =>
+      State.items.filter((w) => w.createdAt === d).length + State.reviews.filter((r) => r.day === d).length
+    );
+    const maxAct = Math.max(1, Math.max.apply(null, activity));
+    const W = 320, H = 76, bw = W / 14;
+    const bars = activity.map((v, i) => {
+      const h = Math.max(2, Math.round((v / maxAct) * (H - 14)));
+      return '<rect x="' + (i * bw + 3).toFixed(1) + '" y="' + (H - h) + '" width="' + (bw - 6).toFixed(1) + '" height="' + h + '" rx="3" fill="' + (v ? 'var(--gold)' : 'var(--raise2)') + '" opacity="' + (v ? '0.9' : '1') + '"/>';
+    }).join('');
+
+    // CEFR distribution
+    const cefrCounts = CEFR.map((l) => State.items.filter((w) => w.cefr === l).length);
+    const maxCefr = Math.max(1, Math.max.apply(null, cefrCounts));
+    // status
+    const statuses = ['New', 'Learning', 'Reviewing', 'Known', 'Mastered'];
+    const stCounts = statuses.map((s) => State.items.filter((w) => statusOf(w) === s).length);
+    const maxSt = Math.max(1, Math.max.apply(null, stCounts));
+    // top categories
+    const catMap = {};
+    State.items.forEach((w) => { catMap[w.category || 'Other'] = (catMap[w.category || 'Other'] || 0) + 1; });
+    const topCats = Object.keys(catMap).map((k) => [k, catMap[k]]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const maxCat = Math.max(1, topCats.length ? topCats[0][1] : 1);
+
+    el.innerHTML =
+      '<div class="statgrid">' +
+      '<div class="statcell"><b>' + total + '</b><span>items</span></div>' +
+      '<div class="statcell"><b>' + streak + 'd</b><span>streak</span></div>' +
+      '<div class="statcell"><b>' + due + '</b><span>due</span></div>' +
+      '<div class="statcell"><b>' + State.reviews.length + '</b><span>reviews</span></div>' +
+      '<div class="statcell"><b>' + weekAcc + '%</b><span>7-day recall</span></div>' +
+      '<div class="statcell"><b>' + mastered + '</b><span>mastered</span></div>' +
+      '</div>' +
+      '<div class="panel"><h3>Last 14 days</h3><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Activity over the last 14 days">' + bars + '</svg></div>' +
+      '<div class="panel"><h3>Memory strength</h3>' + statuses.map((s, i) => bar(s, stCounts[i], maxSt, stCounts[i])).join('') + '</div>' +
+      '<div class="panel"><h3>CEFR profile</h3>' + CEFR.map((l, i) => bar(l, cefrCounts[i], maxCefr, cefrCounts[i])).join('') + '</div>' +
+      '<div class="panel"><h3>Where your English lives</h3>' + topCats.map((c) => bar(c[0].slice(0, 9), c[1], maxCat, c[1])).join('') + '</div>';
+  }
+  return { render };
+})();
+
+/* ---------------- TUTOR ---------------- */
+const Tutor = (() => {
+  const QUICK = [
+    'Quiz me on my 5 weakest items',
+    'Correct this sentence: ',
+    'Explain the difference between two words I know',
+    'Give me a mini-dialogue using my recent words',
+    'What should I focus on this week?'
+  ];
+  let built = false;
+  function profile() {
+    const weak = State.items
+      .filter((w) => w.srs.lapses > 0 || statusOf(w) === 'Learning')
+      .slice(0, 12).map((w) => w.text);
+    const recent = State.items.slice(0, 20).map((w) => w.text + (w.translation ? ' (' + w.translation + ')' : ''));
+    return 'Learner: ' + (State.settings.name || 'the learner') + ', French speaker from Côte d\'Ivoire, ~B1-B2, learning through immersion. ' +
+      'Library: ' + State.items.length + ' items, streak ' + currentStreak() + ' days, ' + dueItems().length + ' due. ' +
+      'Recent items: ' + recent.join(', ') + '. ' +
+      (weak.length ? 'Weak items: ' + weak.join(', ') + '. ' : '');
+  }
+  function system() {
+    return 'You are the personal English coach inside English OS. ' + profile() +
+      'Rules: always reply in natural, native-speaker English. Keep replies short and conversational (2-6 sentences unless quizzing). ' +
+      'If the learner writes in French, ask them to try again in English before helping. ' +
+      'Briefly correct meaningful mistakes in their English, then answer. Ground quizzes and examples in their own library items when possible. Be warm but demanding.';
+  }
+  function bubble(role, text, extraClass) {
+    const d = document.createElement('div');
+    d.className = 'msg ' + (role === 'user' ? 'me' : 'ai') + (extraClass ? ' ' + extraClass : '');
+    d.textContent = text;
+    $('chatBox').appendChild(d);
+    d.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    return d;
+  }
+  function render() {
+    if (built) return;
+    built = true;
+    const qr = $('quickRow');
+    QUICK.forEach((q) => {
+      const b = document.createElement('button');
+      b.className = 'pill'; b.textContent = q.replace(': ', '…');
+      b.addEventListener('click', () => {
+        if (q.endsWith(': ')) { $('chatInput').value = q; $('chatInput').focus(); }
+        else send(q);
+      });
+      qr.appendChild(b);
+    });
+    $('chatBox').innerHTML = '';
+    if (!State.chat.length) {
+      bubble('assistant', 'Hey ' + (State.settings.name || 'there') + ' — I can see your whole library, your weak spots, and what\'s due. Ask me anything, or tap a suggestion above. English only, of course.');
+    } else {
+      State.chat.slice(-30).forEach((m) => bubble(m.role, m.text));
+    }
+    $('chatSend').addEventListener('click', () => send());
+    $('chatInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+  }
+  async function send(preset) {
+    const text = (preset || $('chatInput').value).trim();
+    if (!text) return;
+    $('chatInput').value = '';
+    bubble('user', text);
+    const um = { id: uid(), role: 'user', text, ts: Date.now() };
+    State.chat.push(um); persistChat(um);
+    const thinking = bubble('assistant', 'thinking…', 'thinking');
+    try {
+      const history = State.chat.slice(-12).map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }));
+      const reply = await claude(history, { system: system(), maxTokens: 800 });
+      thinking.remove();
+      bubble('assistant', reply.trim());
+      const am = { id: uid(), role: 'assistant', text: reply.trim(), ts: Date.now() };
+      State.chat.push(am); persistChat(am);
+    } catch (err) {
+      thinking.remove();
+      bubble('assistant', err.status === 401
+        ? 'I need an API key to talk here — add yours in Settings, then come back.'
+        : 'I couldn\'t reach the AI just now. Check your connection and try again — your message is kept.');
+    }
+  }
+  return { render };
+})();
+
+/* ---------------- SETTINGS ---------------- */
+const Settings = (() => {
+  function row(label, desc, control) {
+    return '<div class="setrow"><div><div class="sl">' + label + '</div>' + (desc ? '<div class="sd">' + desc + '</div>' : '') + '</div>' + control + '</div>';
+  }
+  function toggle(id, on) {
+    return '<label class="switch"><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><span class="tr"></span><span class="kn"></span></label>';
+  }
+  function render() {
+    const s = State.settings;
+    const el = $('panel-settings');
+    const voices = ('speechSynthesis' in window) ? speechSynthesis.getVoices().filter((v) => v.lang.slice(0, 2) === 'en') : [];
+    el.innerHTML =
+      '<p class="klabel">Profile</p>' +
+      row('Your name', '', '<input type="text" id="setName" value="' + esc(s.name) + '">') +
+      row('Daily review goal', 'Used in insights and reminders', '<input type="number" id="setGoal" min="5" max="200" value="' + s.dailyGoal + '" style="width:80px;">') +
+      '<p class="klabel" style="margin-top:22px;">Voice</p>' +
+      row('Auto-pronounce', 'Speak items when captured and revealed', toggle('setAutoSpeak', s.autoSpeak)) +
+      row('English voice', '', '<select id="setVoice"><option value="">System default</option>' +
+        voices.map((v) => '<option value="' + esc(v.voiceURI) + '"' + (v.voiceURI === s.voiceURI ? ' selected' : '') + '>' + esc(v.name) + '</option>').join('') + '</select>') +
+      row('Speaking rate', '', '<input type="number" id="setRate" min="0.5" max="1.4" step="0.05" value="' + s.rate + '" style="width:80px;">') +
+      '<p class="klabel" style="margin-top:22px;">AI</p>' +
+      row('Anthropic API key', 'Only needed when the app is self-hosted. Stored on this device only.', '<input type="password" id="setKey" value="' + esc(s.apiKey) + '" placeholder="sk-ant-…">') +
+      '<p class="klabel" style="margin-top:22px;">Reminders</p>' +
+      row('Daily review reminder', 'Best effort — shown when the app is open and items are due', toggle('setRem', s.reminders)) +
+      row('Reminder time', '', '<input type="time" id="setRemTime" value="' + esc(s.reminderTime) + '">') +
+      '<p class="klabel" style="margin-top:22px;">Data</p>' +
+      '<div class="droprow"><button class="btn" id="expBtn">Export backup</button><button class="btn" id="impBtn">Restore backup</button></div>' +
+      '<input type="file" id="impFile" accept="application/json" hidden>' +
+      '<div class="droprow" style="margin-top:10px;"><button class="btn danger" id="wipeBtn">Erase everything</button></div>' +
+      '<p class="klabel" style="margin-top:22px;">Install on iPhone</p>' +
+      '<p style="font-size:13.5px;color:var(--dim);line-height:1.6;margin:0;">Open this page in Safari → Share → <b style="color:var(--text)">Add to Home Screen</b>. English OS then runs full-screen like a native app, works offline, and keeps all your data on the device.</p>' +
+      '<button class="btn primary wide" id="setSave">Save settings</button>';
+
+    $('setSave').addEventListener('click', async () => {
+      s.name = $('setName').value.trim() || 'Learner';
+      s.dailyGoal = Math.max(5, +$('setGoal').value || 15);
+      s.autoSpeak = $('setAutoSpeak').checked;
+      s.voiceURI = $('setVoice').value;
+      s.rate = Math.min(1.4, Math.max(0.5, +$('setRate').value || 0.95));
+      s.apiKey = $('setKey').value.trim();
+      s.reminderTime = $('setRemTime').value || '07:00';
+      const wantRem = $('setRem').checked;
+      if (wantRem && !s.reminders && 'Notification' in window && Notification.permission !== 'granted') {
+        const p = await Notification.requestPermission();
+        s.reminders = p === 'granted';
+        if (!s.reminders) { toast('Notifications were not allowed by the browser'); $('setRem').checked = false; }
+      } else s.reminders = wantRem && ('Notification' in window);
+      persistSettings();
+      toast('Settings saved');
+    });
+    $('expBtn').addEventListener('click', exportBackup);
+    $('impBtn').addEventListener('click', () => $('impFile').click());
+    $('impFile').addEventListener('change', importBackup);
+    $('wipeBtn').addEventListener('click', async () => {
+      if (!confirm('Erase every item, review, and conversation on this device? Export a backup first if you\'re not sure.')) return;
+      State.items = []; State.reviews = []; State.chat = [];
+      await DB.clear('items'); await DB.clear('reviews'); await DB.clear('chat');
+      lsMirror();
+      renderStats(); render();
+      toast('Everything erased');
+    });
+  }
+  function exportBackup() {
+    const payload = {
+      app: 'English OS', version: 2, exportedAt: new Date().toISOString(),
+      items: State.items, reviews: State.reviews, chat: State.chat, settings: State.settings
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'english-os-backup-' + today() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+    toast('Backup downloaded — keep it somewhere safe');
+  }
+  function importBackup(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        const items = Array.isArray(data) ? data : data.items;
+        if (!Array.isArray(items)) throw new Error('bad format');
+        State.items = items;
+        State.reviews = (data.reviews && Array.isArray(data.reviews)) ? data.reviews : State.reviews;
+        if (data.settings) State.settings = Object.assign(State.settings, data.settings);
+        await DB.clear('items');
+        for (const it of State.items) await DB.put('items', it);
+        await DB.clear('reviews');
+        for (const rv of State.reviews) await DB.put('reviews', rv);
+        persistSettings(); lsMirror();
+        renderStats(); Library.render(); render();
+        toast('Restored ' + State.items.length + ' items');
+      } catch (err) { toast('That backup file couldn\'t be read'); }
+    };
+    reader.readAsText(f);
+    e.target.value = '';
+  }
+  return { render };
+})();
+
+/* ---------------- reminders (best effort) ---------------- */
+function maybeNotify() {
+  const s = State.settings;
+  if (!s.reminders || !('Notification' in window) || Notification.permission !== 'granted') return;
+  const due = dueItems().length;
+  if (!due || s.lastNotified === today()) return;
+  try {
+    new Notification('English OS', { body: due + ' item' + (due > 1 ? 's are' : ' is') + ' due for review — keep the streak alive.' });
+    s.lastNotified = today();
+    persistSettings();
+  } catch (e) {}
+}
+
+/* ---------------- connectivity indicator ---------------- */
+function netWatch() {
+  const note = $('netNote');
+  const update = () => { note.hidden = navigator.onLine; };
+  window.addEventListener('online', () => { update(); toast('Back online — AI enrichment is available again'); });
+  window.addEventListener('offline', update);
+  update();
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  await DB.open();
+  const [items, reviews, chat, settings] = await Promise.all([
+    DB.getAll('items'), DB.getAll('reviews'), DB.getAll('chat'), DB.kvGet('settings')
+  ]);
+  if (settings) State.settings = Object.assign(State.settings, settings);
+  State.reviews = reviews || [];
+  State.chat = (chat || []).sort((a, b) => a.ts - b.ts);
+
+  if (items && items.length) {
+    State.items = items.sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
+  } else {
+    // recover from mirror, migrate from the old prototype, or seed
+    let recovered = null;
+    try { recovered = JSON.parse(localStorage.getItem('engos_mirror_v2') || 'null'); } catch (e) {}
+    const legacy = migrateLegacy();
+    State.items = (recovered && recovered.length) ? recovered : (legacy.length ? legacy : seedItems());
+    for (const it of State.items) await DB.put('items', it);
+    if (legacy.length && !(recovered && recovered.length)) toast('Imported ' + legacy.length + ' items from your previous version');
+  }
+  lsMirror();
+  renderStats();
+  netWatch();
+  maybeNotify();
+  if ('speechSynthesis' in window) {
+    speechSynthesis.onvoiceschanged = () => {};
+    speechSynthesis.getVoices();
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+boot();
+
+</script>
+</body>
+</html>
